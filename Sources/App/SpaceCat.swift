@@ -31,7 +31,7 @@ struct CatVisit: View {
               .rotationEffect(.degrees(-12 + 8 * sin(t * 1.35)))
               .scaleEffect(x: reverse ? -1 : 1, y: 1)
               .contentShape(Rectangle())
-          }.buttonStyle(.plain).accessibilityLabel("太空猫")
+          }.buttonStyle(.plain).accessibilityLabel(L("Space Cat"))
             .position(
               x: reduceMotion ? proxy.size.width * 0.7 : reverse ? proxy.size.width - x : x, y: y)
         }
@@ -197,10 +197,10 @@ struct SidebarCat: View {
                   .foregroundStyle(bites > 0 ? Color.pink : m.theme.highlight)
                   .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? 0 : bites)
               }
-            Text(bites == 0 ? "喂小鱼" : m.treats == 3 ? "呼噜噜…" : "好感度  \(m.treats)/3")
+            Text(bites == 0 ? L("Feed") : m.treats == 3 ? L("Purr…") : L("Bond  %@/3", m.treats))
               .type(12, .medium, m.theme.highlight)
           }.frame(width: 94).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityLabel("给太空猫喂小鱼")
+        }.buttonStyle(.plain).accessibilityLabel(L("Feed the space cat"))
       }
       SpaceCat(time: 0, happy: false)
         .allowsHitTesting(false)

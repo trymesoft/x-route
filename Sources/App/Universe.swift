@@ -47,18 +47,18 @@ struct Universe: View {
               planet = planet.shifted(-1)
             } label: {
               Image(systemName: "chevron.left").frame(width: 20, height: 22)
-            }.accessibilityLabel("上一个星球")
-            Text("此 Mac · " + planet.title).type(15, .semibold, .white)
+            }.accessibilityLabel(L("Previous planet"))
+            Text(L("This Mac · ") + planet.title).type(15, .semibold, .white)
             Button {
               planet = planet.shifted(1)
             } label: {
               Image(systemName: "chevron.right").frame(width: 20, height: 22)
-            }.accessibilityLabel("下一个星球")
+            }.accessibilityLabel(L("Next planet"))
           }.buttonStyle(.plain).type(12, .semibold, dim)
-            .help("在星球上滚动鼠标或双指滑动，也能切换外观")
+            .help(L("Scroll or swipe with two fingers on the planet to change its appearance"))
           HStack(spacing: 6) {
             Circle().fill(m.phase.active ? mint : dim).frame(width: 6, height: 6)
-            Text(m.phase.rawValue).type(12, .medium, dim)
+            Text(m.phase.title).type(12, .medium, dim)
           }
         }.position(x: center.x, y: center.y + radius + 58)
         VStack(spacing: 0) {
@@ -73,7 +73,7 @@ struct Universe: View {
             } label: {
               HStack(spacing: 9) {
                 Image(systemName: "arrow.left")
-                Text("返回")
+                Text(L("Back"))
                 Text("esc").mono(11, dim).padding(.horizontal, 5).padding(.vertical, 2)
                   .overlay(RoundedRectangle(cornerRadius: 4).stroke(dim.opacity(0.45)))
               }.type(13, .medium, .white).padding(.horizontal, 13).frame(height: 34)
@@ -83,13 +83,13 @@ struct Universe: View {
           Spacer()
           Rectangle().fill(dim.opacity(0.18)).frame(height: 1)
           HStack {
-            Label("网卡实时流量", systemImage: "waveform.path.ecg").type(13, .medium, dim)
+            Label(L("Live traffic"), systemImage: "waveform.path.ecg").type(13, .medium, dim)
             Spacer()
-            stat("分流时长", m.traffic.duration)
+            stat(L("Duration"), m.traffic.duration)
             Spacer()
-            stat("累计流量", m.phase.active ? LinkBytes.format(m.traffic.total) : "—")
+            stat(L("Total traffic"), m.phase.active ? LinkBytes.format(m.traffic.total) : "—")
             Spacer()
-            stat("自动切换", m.phase.active ? "\(m.traffic.switches) 次" : "—")
+            stat(L("Switches"), m.phase.active ? L("%@", m.traffic.switches) : "—")
           }.padding(.top, 22)
         }.padding(.horizontal, 40).padding(.top, 48).padding(.bottom, 29)
         CatVisit(summon: summon, reduceMotion: reduceMotion)
@@ -115,11 +115,11 @@ struct Universe: View {
       Image(systemName: port.medium.icon).type(32, .medium, color)
         .shadow(color: color.opacity(0.6), radius: 9)
       VStack(spacing: 7) {
-        Text(wan ? "外网" : "内网").type(20, .semibold, .white)
+        Text(wan ? L("WAN") : L("LAN")).type(20, .semibold, .white)
         Text(port.displayName).type(13, .medium, color)
       }.offset(y: -96)
       VStack(spacing: 12) {
-        Text(port.ready ? port.ip : "未就绪").mono(13, dim)
+        Text(port.ready ? port.ip : L("Not ready")).mono(13, dim)
         HStack(spacing: 14) {
           ForEach([true, false], id: \.self) { down in
             HStack(spacing: 4) {
@@ -229,10 +229,10 @@ enum Planet: String, CaseIterable {
   case earth, mars, saturn, blackHole
   var title: String {
     switch self {
-    case .earth: "地球"
-    case .mars: "火星"
-    case .saturn: "土星"
-    case .blackHole: "黑洞"
+    case .earth: L("Earth")
+    case .mars: L("Mars")
+    case .saturn: L("Saturn")
+    case .blackHole: L("Black Hole")
     }
   }
   func shifted(_ step: Int) -> Planet {

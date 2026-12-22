@@ -1,10 +1,10 @@
-## 改动动机和效果
+## Motivation and changes
 
-<!-- 可关联 Issue。涉及权限、路由或代理时请说明失败后的恢复行为。 -->
+<!-- Link relevant issues. Explain rollback for privilege, route or proxy changes. English and Chinese are welcome. -->
 
-## 验证结果
+## Verification
 
-<!-- 列出实际执行的检查和未覆盖的场景。截图和日志请先脱敏。 -->
+<!-- Include checks run and remaining gaps. Redact screenshots and logs. -->
 
-- [ ] 已为行为变化补充回归用例，或说明无需测试的原因
-- [ ] 已同步受影响的文档和用户可见的更新日志
+- [ ] Added regression coverage or explained why it is unnecessary
+- [ ] Updated English and Simplified Chinese text, documentation and changelogs as needed

@@ -8,15 +8,16 @@ import SystemConfiguration
       guard geteuid() == 0, CommandLine.arguments.count == 2,
         let data = Data(base64Encoded: CommandLine.arguments[1])
       else {
-        throw Problem("请从 XRoute 开启分流。")
+        throw Problem(L("Start routing from XRoute."))
       }
       let r = try JSONDecoder().decode(Request.self, from: data)
+      AppLanguage.current = r.language ?? .system
       guard r.alive else { return }
       let lock = open("/var/run/com.local.xroute.lock", O_RDWR | O_CREAT | O_NOFOLLOW, 0o600)
-      guard lock >= 0, flock(lock, LOCK_EX | LOCK_NB) == 0 else { throw Problem("已有分流任务运行，请稍后重试。") }
+      guard lock >= 0, flock(lock, LOCK_EX | LOCK_NB) == 0 else { throw Problem(L("Another session is running. Try again later.")) }
       defer { close(lock) }
       guard let store = SCDynamicStoreCreate(nil, "XRoute session" as CFString, nil, nil) else {
-        throw Problem("无法访问系统网络配置。")
+        throw Problem(L("Cannot access system network settings."))
       }
       try withExtendedLifetime(store) { try session(r, store) }
     } catch {
@@ -31,7 +32,7 @@ import SystemConfiguration
     guard cfg.rules.count <= 512,
       try cfg.active.allSatisfy({ try Rule.normalize($0.value) == $0.value })
     else {
-      throw Problem("无效规则。")
+      throw Problem(L("Invalid rule."))
     }
     let tx = Transaction()
     var exceptions = ProxyExceptions()
@@ -44,7 +45,7 @@ import SystemConfiguration
         "SupplementalMatchOrders": Array(repeating: order, count: domains.count),
       ]
       guard SCDynamicStoreAddTemporaryValue(store, key as CFString, dict as CFDictionary) else {
-        throw Problem("无法创建临时 DNS 配置。")
+        throw Problem(L("Could not create temporary DNS settings."))
       }
       dnsKeys.append(key)
     }
@@ -58,7 +59,7 @@ import SystemConfiguration
         published == nil
         ? SCDynamicStoreAddTemporaryValue(store, r.status as CFString, value)
         : SCDynamicStoreSetValue(store, r.status as CFString, value)
-      guard ok else { throw Problem("无法发布运行状态。") }
+      guard ok else { throw Problem(L("Could not publish session status.")) }
       published = (lanOnly, cfg.wan)
     }
     func clearRoutes() throws {
@@ -70,6 +71,7 @@ import SystemConfiguration
     }
     struct LinkChanged: Error {}
     func check(_ plan: Plan) throws {
+      AppLanguage.current = r.language ?? .system
       guard r.alive else { throw CancellationError() }
       let snap = Snapshot.read()
       guard snap.port(cfg.wan) == plan.wan, snap.port(cfg.lan) == plan.lan,
@@ -99,7 +101,7 @@ import SystemConfiguration
         try check(base)
         let expected = plan.expected(Block(ip)!)
         guard try RouteInfo([ip]).device == expected else {
-          throw Problem("\(ip) 未走预期网卡 \(expected)，请检查其他路由或 VPN。")
+          throw Problem(L("%@ did not use %@ as expected. Check other routes or VPNs.", ip, expected))
         }
       }
       if fresh {
@@ -124,7 +126,7 @@ import SystemConfiguration
         if let last = current, last.wan != snap.port(cfg.wan) || last.lan != snap.port(cfg.lan) {
           try clearRoutes()
         }
-        guard !snap.primary.hasPrefix("utun") else { throw Problem("VPN 已接管默认出口，分流已停止。") }
+        guard !snap.primary.hasPrefix("utun") else { throw Problem(L("A VPN took over the default route. Routing stopped.")) }
         if current == nil || Date() >= next {
           let base = try Plan(cfg, snap)
           do {

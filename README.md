@@ -1,23 +1,27 @@
 # XRoute
 
-XRoute 是一款 macOS 菜单栏工具，让 Mac 同时使用两张网卡。比如用 Wi-Fi 上网，用有线网卡访问公司内网。你可以按 IPv4 地址、网段或域名指定内网目标。
+**English** · [简体中文](README.zh-CN.md)
 
-[下载 XRoute 1.8](https://github.com/trymesoft/x-route/releases/download/v1.8/XRoute-1.8-arm64.dmg)（Apple 芯片，macOS 14 及以上） · [全部版本](https://github.com/trymesoft/x-route/releases) · [查看各版本更新日志](CHANGELOG.md)
+XRoute is a macOS menu bar app for using two network interfaces at once. Browse the web over Wi-Fi while reaching internal services over Ethernet. Choose which IPv4 addresses, subnets and domains should use your local network.
 
-## 快速开始
+[Download XRoute 1.9](https://github.com/trymesoft/x-route/releases/download/v1.9/XRoute-1.9-arm64.dmg) for Apple silicon, macOS 14 or later · [All releases](https://github.com/trymesoft/x-route/releases) · [Changelog](CHANGELOG.md)
 
-1. 打开 DMG，将 XRoute 拖到「应用程序」。应用使用本地临时签名，也可以从源码构建。
-2. 在「网络设置」选择两张独立网卡，确认直连网段没有重叠。默认外网使用 Wi-Fi，内网使用有线网卡。
-3. 在「内网规则」添加目标，点击「开启分流」。核对预览中的网关和规则后再授予管理员权限。
-4. 在「路由检测」输入目标，比较当前出口和预期出口。关闭窗口后分流仍在运行，可从菜单栏停止分流或退出。
+## Get started
 
-**网络影响**　管理员助手会添加临时 IPv4 路由，并按需调整本机代理例外。默认在外网网卡断开时切到内网，恢复后自动切回。正常退出会清理本次变更。IPv6 流量不在分流范围内。
+1. Open the DMG and drag XRoute into Applications. The app is ad hoc signed and has not been notarized by Apple. You can also build it locally.
+2. Open **Settings**. Choose separate WAN and LAN interfaces with non-overlapping subnets. By default, XRoute prefers Wi-Fi for the internet and Ethernet for the LAN.
+3. Add internal destinations in **Rules**. In **Overview**, select **Start Routing**. Review the gateways and rules before granting administrator access.
+4. Enter a destination in **Route Check** to compare the current and expected interfaces. Closing the window leaves routing active. Use the menu bar to stop routing or quit.
 
-详见[使用指南](docs/usage.md)，包括断网策略、DNS、代理、流量统计、外观和卸载说明。
+**Language** — Choose Follow System, English or 简体中文 in **Settings → Language**. Changes take effect immediately without interrupting routing.
 
-## 从源码构建
+**Network changes** — The helper installs temporary IPv4 routes and updates local proxy exceptions when needed. If the WAN interface disconnects, XRoute uses the LAN until the WAN returns by default. Quitting normally removes the changes. IPv6 stays under macOS control.
 
-需要 macOS 14 或更高版本、Xcode Command Line Tools、Swift 6.2 和 macOS SDK。无需第三方依赖。
+The [user guide](docs/en/usage.md) covers fallback policies, DNS, proxies, traffic statistics, themes and removal.
+
+## Build from source
+
+Use macOS 14 or later with Xcode Command Line Tools, Swift 6.2 and the macOS SDK. No third-party dependencies are required.
 
 ```sh
 ./test.sh
@@ -25,12 +29,10 @@ XRoute 是一款 macOS 菜单栏工具，让 Mac 同时使用两张网卡。比�
 open .build/XRoute.app
 ```
 
-## 参与开发
+## Contribute
 
-- [贡献指南](CONTRIBUTING.md)介绍源码目录、修改约定和提交前检查。
-- [构建与检查](docs/development.md)提供双网卡、菜单栏、Dock 和外观测试命令。
-- 发现安全问题时，请按[安全报告指南](SECURITY.md)私下反馈。
+See the [contribution guide](CONTRIBUTING.md), [build and test instructions](docs/en/development.md) and [release process](docs/en/releasing.md). Reports in English and Chinese are welcome. Please [report security issues privately](SECURITY.md).
 
-## 许可证
+## License
 
-XRoute 使用 [MIT 许可证](LICENSE)。
+XRoute is available under the [MIT License](LICENSE).

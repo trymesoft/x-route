@@ -1,10 +1,12 @@
 ---
-name: 功能建议
-about: 描述希望改善的使用场景
+name: Feature request
+about: Suggest an improvement to XRoute
 ---
 
-## 使用场景和遇到的困难
+English and Chinese are welcome. 欢迎使用中文反馈。
 
-## 希望实现的行为
+## What are you trying to do?
 
-## 尝试过的解决办法
+## What behavior would help?
+
+## Alternatives you have tried

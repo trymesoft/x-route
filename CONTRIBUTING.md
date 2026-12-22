@@ -1,29 +1,25 @@
-# 参与 XRoute 开发
+# Contributing to XRoute
 
-反馈问题前请搜索已有 Issue。描述 macOS 和 XRoute 版本、网卡类型、断开策略、复现步骤及预期结果。截图和日志请替换真实域名、地址、网络服务名称和用户名。涉及权限或隐私的问题请走[安全报告流程](SECURITY.md)。
+**English** · [简体中文](docs/zh-CN/contributing.md)
 
-## 从哪里开始
+We welcome issues and pull requests in English or Chinese. Search existing issues first. Include the macOS and XRoute versions, interface types, disconnect policy, steps and expected behavior. Remove real addresses, hostnames, usernames and service names from logs and screenshots. [Report security issues privately](SECURITY.md).
 
-| 目录 | 职责 |
+## Find the relevant code
+
+| Directory | Purpose |
 | --- | --- |
-| [Sources/App](Sources/App) | 主窗口、菜单栏、配置和流量统计 |
-| [Sources/Helper](Sources/Helper) | 管理员助手、路由和代理例外 |
-| [Sources/Shared](Sources/Shared) | 两端共用的请求、配置和校验逻辑 |
-| [Tests](Tests) | 回归测试和界面专项检查 |
-| [Tools](Tools) | 构建时生成应用图标 |
+| [Sources/App](Sources/App) | Windows, menu bar, preferences and traffic |
+| [Sources/Helper](Sources/Helper) | Privileged session, routes and proxy exceptions |
+| [Sources/Shared](Sources/Shared) | Requests, validation, configuration and language selection |
+| [Resources](Resources) | Simplified Chinese translations and localized macOS permission descriptions |
+| [Tests](Tests) | Regression and UI checks |
+| [Tools](Tools) | Icon generation, packaging and release notes |
 
-在 macOS 上准备 Swift 6.2 和 Command Line Tools。从仓库根目录运行以下命令。
+## Submit a change
 
-```sh
-plutil -lint Info.plist
-./test.sh
-./build.sh
-```
-
-## 提交 Pull Request
-
-1. 每次聚焦一项改动，沿用两空格缩进和中文界面提示。新增源文件时同步检查编译脚本和[专项检查命令](docs/development.md)。
-2. 为行为变化补充回归测试。修改共享请求时检查两端的编码、解码和错误处理。修改会话逻辑时覆盖启动失败回滚、断网、恢复和退出，保留已有路由和代理例外。
-3. 常规验证无需管理员权限。真实分流会改变系统网络，请勿在 CI 中启动。界面变化请附脱敏截图。
-4. 用户可见的变化写入[更新日志](CHANGELOG.md)的「未发布」，暂时保留现有版本号和下载链接。发布步骤见[维护指南](AGENTS.md)。
-5. 在 PR 中说明动机、验证结果及尚未覆盖的场景。请确认有权按项目的 [MIT 许可证](LICENSE)提交相关代码和素材。
+1. Keep changes focused. Use two-space Swift indentation and English comments. Update explicit source lists when adding files.
+2. Wrap app text in `L("English text")` and add the matching key to [Localizable.strings](Resources/zh-Hans.lproj/Localizable.strings). Keep placeholders in order. Use stable identifiers for configuration. Update both languages in affected documentation.
+3. Add regression tests. Check both ends of any request change. Cover startup rollback, fallback, recovery and exit for session changes. Preserve existing routes and proxy exceptions.
+4. Run the [build and tests](docs/en/development.md). Never start privileged routing in CI. Include redacted screenshots for interface changes.
+5. Record visible changes under [Unreleased](CHANGELOG.md) and [未发布](CHANGELOG.zh-CN.md). Keep versions and download links unchanged until release.
+6. Use signed commits with English Conventional Commit subjects. Describe intent, tests and remaining gaps in the PR. Only submit material you can distribute under the [MIT License](LICENSE).

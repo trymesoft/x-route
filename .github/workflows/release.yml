@@ -20,14 +20,7 @@ jobs:
       - name: Check version and prepare release notes
         run: |
           plutil -lint Info.plist
-          version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
-          [[ "$GITHUB_REF_NAME" == "v$version" ]]
-          awk -v version="$version" '
-            /^## / { if (found) exit; found = ($2 == version); next }
-            found { print }
-          ' CHANGELOG.md > notes.md
-          grep -q '^- ' notes.md
-          echo '使用临时签名，未经 Apple 公证。适用于 Apple 芯片 Mac，macOS 14 及以上。' >> notes.md
+          ./Tools/release-notes.sh "$GITHUB_REF_NAME" > notes.md
       - run: ./test.sh
       - run: ./build.sh
       - run: ./Tools/package.sh "$GITHUB_REF_NAME"

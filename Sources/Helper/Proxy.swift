@@ -12,7 +12,7 @@ struct ProxyExceptions {
 
   mutating func update(_ config: Config, restore: Bool) throws {
     if restore && added.isEmpty { return }
-    let issue = Problem(restore ? "恢复本机代理例外列表失败，请检查网络设置。" : "无法更新本机代理例外列表。")
+    let issue = Problem(restore ? L("Could not restore proxy exceptions. Check your network settings.") : L("Could not update proxy exceptions."))
     guard let prefs = SCPreferencesCreate(nil, "XRoute" as CFString, nil),
       SCPreferencesLock(prefs, true)
     else { throw issue }

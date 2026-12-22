@@ -1,12 +1,14 @@
 # 通过标签发布 XRoute
 
-[发布工作流](../.github/workflows/release.yml)在推送 `v` 开头的标签时运行。只有标签与 `Info.plist` 中的展示版本完全一致、更新日志存在对应章节和列表条目、测试和打包校验通过后，才会创建公开 Release。普通分支和 PR 只测试、构建和试打包。
+[English](../en/releasing.md) · **简体中文**
+
+[发布工作流](../../.github/workflows/release.yml)在推送 `v` 开头的标签时运行。只有标签与 `Info.plist` 中的展示版本完全一致、更新日志存在对应章节和列表条目、测试和打包校验通过后，才会创建公开 Release。普通分支和 PR 只测试、构建和试打包。
 
 ## 准备版本
 
 1. 更新 `Info.plist` 的展示版本和全局构建号。已分发的版本和文件名不可复用。
-2. 在 [CHANGELOG.md](../CHANGELOG.md) 的「未发布」下增加版本章节，遵循[版本约定](../AGENTS.md)。工作流提取该章节作为发布说明。
-3. 更新 README 下载链接为 `https://github.com/trymesoft/x-route/releases/download/v<版本>/XRoute-<版本>-arm64.dmg`。
+2. 在[英文日志](../../CHANGELOG.md)和[中文日志](../../CHANGELOG.zh-CN.md)的未发布标题下增加版本章节，遵循[版本约定](../../AGENTS.md)。工作流提取该章节作为发布说明。
+3. 将两份 README 的下载链接同步更新为 `https://github.com/trymesoft/x-route/releases/download/v<版本>/XRoute-<版本>-arm64.dmg`。
 4. 在 Apple 芯片 Mac 上从仓库根目录检查。试打包不会覆盖已有文件，如有同名文件可将一个空目录作为第二个参数传入。
 
 ```sh
@@ -18,11 +20,12 @@ plutil -lint Info.plist
 
 ## 发布与核验
 
-合并改动并确认 main 的 CI 通过。确保本地 main 已同步、工作区干净，确认 HEAD 就是发布提交后执行以下命令。推送标签会公开发布。
+合并改动并确认 main 的 CI 通过且 GitHub 提交签名为 Verified。确保本地 main 已同步、工作区干净，确认 HEAD 就是发布提交后执行以下命令。推送标签会公开发布。
 
 ```sh
 tag="v$(plutil -extract CFBundleShortVersionString raw Info.plist)"
-git tag -a "$tag" -m "XRoute ${tag#v}"
+git tag -s "$tag" -m "XRoute ${tag#v}"
+git verify-tag "$tag"
 git push origin "refs/tags/$tag"
 ```
 

@@ -1,93 +1,97 @@
-# XRoute 更新日志
+# XRoute changelog
 
-按版本从新到旧排列。1.0 至 1.6 根据本地应用备份、打包产物和保留的源码整理。标有「推断」的条目仅能从相邻构建确认改动范围。没有可靠记录的发布日期和具体故障原因已省略。
+**English** · [简体中文](CHANGELOG.zh-CN.md)
 
-## 未发布
+Versions 1.0 through 1.6 were reconstructed from backups, release files and source snapshots. Inferred changes are marked. Unknown release dates have been omitted.
 
-<!-- 维护规则见 AGENTS.md「更新日志与版本号」。在此追加用户可见的变化，发布后保留本标题和注释。 -->
+## Unreleased
 
-## 1.8 · 分流状态可视化与界面优化（2026-12-21）
+<!-- See AGENTS.md. Keep this heading and add user-visible changes here. -->
 
-- 网络概览用实线和虚线区分分流中的出口与未启用的线路，外网断开回退时只点亮内网线路。菜单栏在正常分流时合并重复的网卡信息。
-- 调整浅色和深色外观、侧边栏和规则列表。路由检测并排显示当前与预期出口，网络设置将断网策略说明移至对应选项下方，并区分网卡 DNS 与手动输入值。
+## 1.9 · English and Simplified Chinese (2026-12-22)
 
-## 1.7.1 · 长时间运行后中断修复（2026-12-18）
+- Choose Follow System, English or 简体中文 in **Settings → Language**. XRoute remembers your choice and switches immediately without interrupting routing.
+- Both languages are available in the main window, menu bar, help, authorization prompts and routing errors, as well as in the installation guide and documentation.
+- **Upgrade note** — XRoute now follows the system by default. Chinese uses Simplified Chinese and other languages use English. Existing rules and network settings stay intact. A running helper retains the language selected at session start.
 
-- 修复分流运行一段时间后弹出「The operation couldn't be completed. Bad file descriptor (1)」并中断分流的问题。助手每次调用外部命令都会泄漏一个文件描述符，耗尽上限后无法再启动命令。
-- 外部命令无法启动时，提示会带上具体命令，便于定位。
-- **升级提醒**　升级后请重新开启分流，已在运行的分流仍使用旧版助手。若此前报错时临时路由没有清理干净，请重启 Mac 后再开启分流。
+## 1.8 · Routing status and interface improvements (2026-12-21)
 
-## 1.7 · 太空猫喂鱼与爪印收集册
+- Overview uses solid lines for active paths and dashed lines for inactive ones. Only the LAN path lights up during fallback. The menu bar avoids duplicate interface details.
+- Updated light and dark themes, sidebar and rules. Route Check compares actual and expected interfaces side by side. Settings now explains the disconnect policy and separates detected DNS from manual input.
 
-- 双击侧栏顶部的 XRoute 文字可让太空猫停留 15 秒。点击猫咪喂鱼，累计喂三条即可获得一枚爪印。
-- 点击「使用说明」右上角的爪印查看收集册。集齐四枚爪印可解锁「首席铲屎官」称号。
-- **升级提醒**　收集进度保存在本机。此前解锁的隐藏主题会自动计入，其他进度从 1.7 开始记录。
+## 1.7.1 · Long-running sessions (2026-12-18)
 
-## 1.6.1 · 隐藏主题配色修复（2026-12-17）
+- Fixed a file descriptor leak that could stop routing with a “Bad file descriptor” error. Launch errors now identify the failed command.
+- **Upgrade note** — Restart routing to load the new helper. Restart your Mac if a previous failure left temporary routes behind.
 
-- 修复「矩阵」和「霓虹」下卡片、输入框、分隔线和按钮仍显示默认深色蓝灰配色的问题。
-- 统一主窗口、菜单栏面板和弹窗的文字与图标颜色，网络概览插图也会随主题切换。
+## 1.7 · Space Cat and Paw Prints
 
-## 1.6 · 主窗口彩蛋
+- Double-click XRoute in the sidebar to keep the cat around for 15 seconds. Feed it three fish to earn a paw print. Open the album from Help and collect all four for a title.
+- **Upgrade note** — Progress stays on this Mac. Previously unlocked themes count toward the collection. Other milestones start with 1.7.
 
-- 快速连点左下角版本号 7 次，可解锁「矩阵」和「霓虹」主题。解锁后可在网络设置中切换。
-- 太空猫偶尔会从侧边栏探头，鼠标靠近时会躲起来。
-- 路由检测支持用 localhost 查询本机 IPv4 回环路由。输入 127.0.0.1、1.1.1.1 或 8.8.8.8 还有特别回应。
+## 1.6.1 · Hidden theme colors (2026-12-17)
 
-## 1.5 · 星球与太空猫
+- Fixed cards, fields, separators and buttons that retained the default dark palette. Aligned icons, text and illustrations across windows, panels and dialogs.
 
-- 在「路由宇宙」中滚动或点击箭头，可切换地球、火星、土星和黑洞。应用会记住上次选择。
-- 双击标题旁的星星可以召唤太空猫，点击猫咪可以让它翻跟头。
+## 1.6 · Hidden features
 
-## 1.4.1 · 路由宇宙快捷入口
+- Click the version seven times to unlock Matrix and Neon. A cat occasionally peeks around the sidebar.
+- Route Check accepts localhost for the IPv4 loopback route and has special replies for 127.0.0.1, 1.1.1.1 and 8.8.8.8.
 
-- 按住 ⌥ Option 点击菜单栏图标，可从展开的面板直接进入「路由宇宙」。
+## 1.5 · Planets and Space Cat
 
-## 1.4 · 实时流量与路由宇宙
+- Scroll or use the arrows in Route Universe to switch between Earth, Mars, Saturn and a black hole. The selection persists.
+- Double-click the star to summon the cat and click it to make it flip.
 
-- 按住 ⌥ Option 点击菜单栏图标，可查看两张网卡的实时收发速率、网关、DNS，以及本次分流的累计流量和自动切换次数。
-- 菜单栏图标加入线路动画。快速连点主窗口左上角图标 5 次，可进入「路由宇宙」查看流量方向和速度。支持系统的「减少动态效果」设置。
+## 1.4.1 · Route Universe shortcut
 
-## 1.3.2 · Dock 图标
+- Option-click the menu bar icon to open Route Universe from the expanded panel.
 
-- 关闭主窗口后隐藏 Dock 图标，保留菜单栏和正在运行的分流。重新打开窗口会恢复图标，最小化时仍保留图标。
+## 1.4 · Live traffic and Route Universe
 
-## 1.3.1 · 菜单栏面板
+- The expanded panel shows interface rates, gateways, DNS, traffic totals and switch counts.
+- Added menu bar animations and a traffic map accessible by clicking the app icon five times. Both respect Reduce Motion.
 
-- 推断：调整了面板的显示、焦点和键盘事件处理，涉及 Esc 和 ⌘Q 等快捷键。
+## 1.3.2 · Dock visibility
 
-## 1.3 · 自定义出口与断开策略
+- Closing the window hides the Dock icon while keeping routing active. Reopening restores the icon. Minimizing keeps it visible.
 
-- 可分别指定外网和内网网卡。两张网卡必须不同，直连网段不能重叠。
-- 外网断开时可选择改走内网出口，或停止分流。内网断开时会停止分流。停止后需要手动重新开启。
+## 1.3.1 · Menu bar panel
 
-## 1.2.2 · 手动切换主题
+- Inferred changes to panel visibility, focus and keyboard handling, including Esc and ⌘Q.
 
-- 网络设置新增「外观主题」，可选择跟随系统、浅色或深色。切换立即生效，应用会保存选择。
+## 1.3 · Interface selection and disconnect policies
 
-## 1.2.1 · 自动选择网卡
+- Choose two distinct interfaces with non-overlapping directly connected subnets.
+- On WAN loss, switch to LAN or stop routing. LAN loss stops routing. Restart manually after a stop.
 
-- 自动选择时优先使用已有 IPv4 地址和网关的网卡。开启分流后固定使用选中的网卡。
-- **升级提醒**　1.2 及更早版本保存的默认组合 `en0 / en7` 会改为自动选择。若之前手动固定了这组网卡，升级后请重新选择并保存。
+## 1.2.2 · Theme selection
 
-## 1.2 · 跟随系统外观
+- Switch immediately between System, Light and Dark in Settings. The selection persists.
 
-- 界面配色随 macOS 浅色和深色外观切换，窗口打开期间也可响应系统外观变化。
+## 1.2.1 · Automatic interface selection
 
-## 1.1.2 · 面板收起
+- Prefer interfaces with IPv4 addresses and gateways. Keep selected interfaces fixed during a session.
+- **Upgrade note** — The legacy default pair `en0 / en7` switches to automatic selection. Select and save it again if you chose it manually.
 
-- 推断：调整了点击面板外部或切换工作空间时收起菜单栏面板的行为。
+## 1.2 · System appearance
 
-## 1.1.1 · 面板定位
+- Follow light and dark appearance changes while the window is open.
 
-- 推断：调整了菜单栏面板相对图标的位置，以及面板尺寸变化后的定位方式。
+## 1.1.2 · Dismissing the panel
 
-## 1.1 · 菜单栏与登录启动
+- Inferred changes to dismissal on outside clicks and Space changes.
 
-- 可从菜单栏查看状态、开关分流和打开主窗口。仅走有线网络时，图标变为两条平行线。
-- 支持登录时启动菜单栏应用。分流仍需手动开启并授权。
+## 1.1.1 · Panel positioning
 
-## 1.0 · 双网分流
+- Inferred adjustments to positioning relative to the menu bar icon and after resizing.
 
-- 支持按 IPv4 地址、网段和域名配置内网规则，并通过路由检测对比实际出口与预期出口。
-- 开启分流时配置临时路由和本机代理例外，关闭分流或正常退出时清理临时配置。
+## 1.1 · Menu bar and login
+
+- View status, toggle routing and reopen the window from the menu bar. Parallel lines indicate Ethernet only.
+- Optionally launch at login. Starting routing still requires manual authorization.
+
+## 1.0 · Dual-interface routing
+
+- Set LAN rules by IPv4 address, subnet or domain and compare actual and expected routes.
+- Install temporary routes and proxy exceptions while routing. Clean up on stop or normal exit.

@@ -1,18 +1,19 @@
 ---
-name: 问题反馈
-about: 报告可以复现的异常行为
+name: Bug report
+about: Describe a reproducible issue
 ---
 
-<!-- 安全问题请按 SECURITY.md 私下反馈。请隐去真实网络信息。 -->
+English and Chinese are welcome. 欢迎使用中文反馈。
+<!-- Use SECURITY.md for private reports. Remove sensitive network details. -->
 
-## 环境
+## Environment
 
-- macOS 和 XRoute 版本
-- 两个出口的网卡类型及断开策略
-- 是否使用代理或 VPN
+- macOS, XRoute version and app language
+- WAN and LAN interface types and disconnect policy
+- Proxy or VPN in use
 
-## 复现步骤
+## Steps to reproduce
 
-## 预期结果与实际结果
+## Expected and actual results
 
-## 已脱敏的错误提示或截图
+## Redacted messages or screenshots

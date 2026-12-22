@@ -28,12 +28,12 @@ func run(_ path: String, _ arguments: [String]) throws -> String {
     p.standardError = pipe
     p.standardInput = FileHandle.nullDevice
     do { try p.run() } catch {
-      throw Problem("无法执行 \(path)：\(error.localizedDescription)")
+      throw Problem(L("Could not run %@: %@", path, error.localizedDescription))
     }
     let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
       .trimmingCharacters(in: .whitespacesAndNewlines)
     p.waitUntilExit()
-    guard p.terminationStatus == 0 else { throw Problem(output.isEmpty ? "命令执行失败" : output) }
+    guard p.terminationStatus == 0 else { throw Problem(output.isEmpty ? L("Command failed") : output) }
     return output
   }
 }
@@ -81,9 +81,10 @@ struct Block: Hashable {
 }
 
 enum Kind: String {
-  case net = "网段"
-  case host = "IP 地址"
-  case domain = "域名"
+  var title: String { L(rawValue) }
+  case net = "Subnet"
+  case host = "IP address"
+  case domain = "Domain"
   var symbol: String {
     switch self {
     case .net: "square.stack.3d.up"
@@ -107,7 +108,7 @@ struct Rule: Identifiable, Codable, Equatable {
         !["0.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16", "224.0.0.0/3"].contains(where: {
           b.overlaps(Block($0)!)
         })
-      else { throw Problem("不能使用默认路由、回环、链路本地或保留地址。") }
+      else { throw Problem(L("Default, loopback, link-local and reserved addresses are not allowed.")) }
       return b.value
     }
     if v.hasSuffix(".") { v.removeLast() }
@@ -117,17 +118,17 @@ struct Rule: Identifiable, Codable, Equatable {
         (1...63).contains(label.count) && !label.hasPrefix("-") && !label.hasSuffix("-")
           && label.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
       })
-    else { throw Problem("请输入 IPv4、CIDR 网段或完整域名，不带协议、端口和路径。") }
+    else { throw Problem(L("Enter an IPv4 address, CIDR subnet or full domain without a scheme, port or path.")) }
     return v
   }
 }
 enum DisconnectPolicy: String, Codable, CaseIterable {
   case useLAN, stop
-  var title: String { self == .useLAN ? "切换到内网出口" : "停止分流，恢复系统路由" }
+  var title: String { self == .useLAN ? L("Switch to LAN") : L("Stop routing and restore system routes") }
   var detail: String {
     self == .useLAN
-      ? "外网断开时改走内网出口，恢复后自动分流。内网断开时停止分流。"
-      : "任一出口断开时停止分流，恢复系统路由。重新连接后需手动开启。"
+      ? L("Use LAN until WAN returns. Stop routing if LAN disconnects.")
+      : L("Stop if either link fails. Restart routing manually after reconnecting.")
   }
 }
 
@@ -182,8 +183,8 @@ enum Medium {
   var title: String {
     switch self {
     case .wifi: "Wi-Fi"
-    case .ethernet: "有线网络"
-    case .unknown: "网络接口"
+    case .ethernet: L("Ethernet")
+    case .unknown: L("Interface")
     }
   }
   var icon: String {
@@ -219,14 +220,14 @@ struct Port: Identifiable, Equatable {
       && ip != "0.0.0.0" && !ip.hasPrefix("169.254.")
   }
   var readyForWAN: Bool { ready && !dns.isEmpty }
-  var displayName: String { id.isEmpty ? "未选择" : "\(medium.title) · \(id)" }
+  var displayName: String { id.isEmpty ? L("None") : "\(medium.title) · \(id)" }
 }
 struct Snapshot: Equatable {
   var ports: [Port] = []
   var proxy = false
   var primary = ""
   func port(_ id: String) -> Port {
-    ports.first { $0.id == id } ?? Port(id: id, name: id.isEmpty ? "未检测到网卡" : "未连接")
+    ports.first { $0.id == id } ?? Port(id: id, name: id.isEmpty ? L("No interface detected") : L("Disconnected"))
   }
 
   // Service order breaks ties. Never infer hardware from a user-editable name or en number.
@@ -311,45 +312,45 @@ struct Plan {
     lan = snapshot.port(selected.lan)
     domains = cfg.domains
     servers = cfg.customDNS.isEmpty ? lan.dns : [cfg.customDNS]
-    guard !lan.id.isEmpty else { throw Problem("未检测到内网出口，请在网络设置中选择网卡。") }
-    guard wan.id != lan.id else { throw Problem("请选择两张不同的网卡。") }
+    guard !lan.id.isEmpty else { throw Problem(L("No LAN interface detected. Choose one in Settings.")) }
+    guard wan.id != lan.id else { throw Problem(L("Choose two different interfaces.")) }
     guard lan.ready, let l = lan.subnet else {
-      throw Problem("内网出口 \(lan.id) 不可用，请检查连接、IPv4 地址和网关。")
+      throw Problem(L("LAN interface %@ is unavailable. Check the connection, IPv4 address and gateway.", lan.id))
     }
-    guard !snapshot.primary.hasPrefix("utun") else { throw Problem("当前默认接口为 VPN，请先确认网络环境。") }
+    guard !snapshot.primary.hasPrefix("utun") else { throw Problem(L("A VPN controls the default route. Check your network settings.")) }
     if let w = wan.subnet, w.overlaps(l) {
-      throw Problem("外网与内网出口的网段重叠，请选择不同网段的网卡。")
+      throw Problem(L("WAN and LAN subnets overlap. Choose separate subnets."))
     }
     if !cfg.customDNS.isEmpty {
       guard Block(cfg.customDNS)?.bits == 32, try Rule.normalize(cfg.customDNS) == cfg.customDNS else {
-        throw Problem("内网 DNS 需要有效的 IPv4 地址。")
+        throw Problem(L("LAN DNS requires a valid IPv4 address."))
       }
     }
     if lanOnly {
       guard cfg.policy == .useLAN else {
-        throw Problem("外网出口不可用，无法继续分流。请检查连接、IPv4 地址、网关和 DNS。")
+        throw Problem(L("WAN unavailable. Check the connection, IPv4 address, gateway and DNS."))
       }
       return
     }
 
-    guard domains.isEmpty || !servers.isEmpty else { throw Problem("请在网络设置中填写内网 DNS。") }
+    guard domains.isEmpty || !servers.isEmpty else { throw Problem(L("Enter a LAN DNS server in Settings.")) }
     for v in cfg.active.map(\.value) + servers {
       let value = try Rule.normalize(v)
       if let b = Block(value) {
-        if servers.contains(v) && b.bits != 32 { throw Problem("DNS 需要 IPv4 地址。") }
+        if servers.contains(v) && b.bits != 32 { throw Problem(L("DNS requires an IPv4 address.")) }
         try include(b)
       } else if servers.contains(v) {
-        throw Problem("DNS 需要 IPv4 地址。")
+        throw Problem(L("DNS requires an IPv4 address."))
       }
     }
   }
   mutating func include(_ b: Block) throws {
     if lanOnly { return }
-    guard let w = wan.subnet, let l = lan.subnet else { throw Problem("网卡信息不完整。") }
+    guard let w = wan.subnet, let l = lan.subnet else { throw Problem(L("Incomplete interface information.")) }
     guard !w.contains(b),
       !wan.dns.contains(where: { b.contains(Block($0)!) && !w.contains(Block($0)!) })
     else {
-      throw Problem("\(b.value) 与外网出口的直连网段或 DNS 冲突。")
+      throw Problem(L("%@ conflicts with the WAN subnet or DNS.", b.value))
     }
     if l.contains(b) || local.contains(where: { $0.contains(b) }) { return }
     local.removeAll { b.contains($0) }
@@ -376,7 +377,7 @@ struct RouteInfo {
           in: .whitespaces)
       }
     }
-    guard !device.isEmpty else { throw Problem("未找到有效路由。") }
+    guard !device.isEmpty else { throw Problem(L("No valid route found.")) }
   }
 }
 
@@ -390,13 +391,14 @@ func resolve(_ domain: String, servers: [String]) throws -> [Block] {
       ?? []
     if !ips.isEmpty { return ips }
   }
-  throw Problem("无法通过内网 DNS 解析 \(domain)，请检查域名和 DNS 设置。")
+  throw Problem(L("LAN DNS could not resolve %@. Check the domain and DNS settings.", domain))
 }
 
 struct Request: Codable {
   var config: Config
   let token: UUID
   let pid: Int32
+  var language: AppLanguage? = nil
   // Only an initially unresolved automatic WAN may be filled in during a session.
   var pendingWANExclusion: String?
   mutating func bindMissingWAN(in snapshot: Snapshot) {

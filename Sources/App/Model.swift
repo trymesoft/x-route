@@ -15,11 +15,11 @@ enum AppTheme: String, CaseIterable {
 
   var title: String {
     switch self {
-    case .system: "跟随系统"
-    case .light: "浅色"
-    case .dark: "深色"
-    case .matrix: "矩阵"
-    case .neon: "霓虹"
+    case .system: L("System")
+    case .light: L("Light")
+    case .dark: L("Dark")
+    case .matrix: L("Matrix")
+    case .neon: L("Neon")
     }
   }
 
@@ -35,10 +35,11 @@ enum AppTheme: String, CaseIterable {
 }
 
 enum Page: String, CaseIterable {
-  case overview = "网络概览"
-  case rules = "分流规则"
-  case inspect = "路由检测"
-  case settings = "网络设置"
+  var title: String { L(rawValue) }
+  case overview = "Overview"
+  case rules = "Rules"
+  case inspect = "Route Check"
+  case settings = "Settings"
   var icon: String {
     switch self {
     case .overview: "square.grid.2x2"
@@ -49,12 +50,13 @@ enum Page: String, CaseIterable {
   }
 }
 enum Phase: String {
-  case idle = "分流未开启"
-  case starting = "正在开启分流"
-  case running = "分流已开启"
-  case lanOnly = "仅使用内网出口"
+  var title: String { L(rawValue) }
+  case idle = "Routing off"
+  case starting = "Starting routing"
+  case running = "Routing on"
+  case lanOnly = "LAN only"
   var active: Bool { self == .running || self == .lanOnly }
-  case stopping = "正在恢复路由"
+  case stopping = "Restoring routes"
 }
 enum Panel: Identifiable {
   case preview
@@ -76,7 +78,7 @@ func systemLookup(_ domain: String) throws -> [Block] {
   hints.ai_family = AF_INET
   var res: UnsafeMutablePointer<addrinfo>?
   guard getaddrinfo(domain, nil, &hints, &res) == 0 else {
-    throw Problem("系统 DNS 无法解析该域名。内网域名请先添加规则并开启分流。")
+    throw Problem(L("System DNS could not resolve this name. For an internal domain, add a rule and start routing."))
   }
   defer { freeaddrinfo(res) }
   var found = Set<Block>()
@@ -90,6 +92,14 @@ func systemLookup(_ domain: String) throws -> [Block] {
 
 @MainActor final class Model: ObservableObject {
   private let preferences: UserDefaults
+  var languageChanged: (() -> Void)?
+  @Published var language: AppLanguage {
+    didSet {
+      preferences.set(language.rawValue, forKey: "appLanguage")
+      AppLanguage.current = language
+      languageChanged?()
+    }
+  }
   @Published var theme: AppTheme {
     didSet {
       preferences.set(theme.rawValue, forKey: "appTheme")
@@ -144,14 +154,17 @@ func systemLookup(_ domain: String) throws -> [Block] {
   var lan: Port { snapshot.port(selectedConfig.lan) }
   var routeSummary: String {
     if phase == .lanOnly {
-      return wan.id.isEmpty ? "当前使用 \(lan.displayName)" : "等待 \(wan.id) 恢复后自动分流"
+      return wan.id.isEmpty ? L("Using %@", lan.displayName) : L("Routing will resume when %@ reconnects", wan.id)
     }
-    return "外网 \(wan.displayName)　内网 \(lan.displayName)"
+    return L("WAN %@   LAN %@", wan.displayName, lan.displayName)
   }
   var servers: [String] { config.customDNS.isEmpty ? lan.dns : [config.customDNS] }
   var notify: (() -> Void)?
   init(preferences: UserDefaults = .standard) {
     self.preferences = preferences
+    let choice = AppLanguage(rawValue: preferences.string(forKey: "appLanguage") ?? "") ?? .system
+    language = choice
+    AppLanguage.current = choice
     theme = AppTheme(rawValue: preferences.string(forKey: "appTheme") ?? "") ?? .system
     treats = min(3, max(0, preferences.integer(forKey: "catTreats")))
     visitedSpace = preferences.bool(forKey: "visitedSpace")
@@ -160,7 +173,7 @@ func systemLookup(_ domain: String) throws -> [Block] {
     config = Config()
     if FileManager.default.fileExists(atPath: path.path) {
       do { config = try JSONDecoder().decode(Config.self, from: Data(contentsOf: path)) } catch {
-        self.error = "无法读取已保存的配置。\n" + error.localizedDescription
+        self.error = L("Could not read saved settings.\n") + error.localizedDescription
       }
     }
     config.validateInterfaces(in: snapshot)
@@ -170,7 +183,7 @@ func systemLookup(_ domain: String) throws -> [Block] {
     do {
       let selected = snapshot.resolved(new)
       guard selected.lan.isEmpty || selected.wan != selected.lan else {
-        throw Problem("请选择两张不同的网卡。")
+        throw Problem(L("Choose two different interfaces."))
       }
       try FileManager.default.createDirectory(
         at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -253,25 +266,27 @@ func systemLookup(_ domain: String) throws -> [Block] {
       notify?()
       return
     }
-    let r = Request(config: selectedConfig, token: UUID(), pid: getpid(),
+    let r = Request(config: selectedConfig, token: UUID(), pid: getpid(), language: AppLanguage.current,
                     pendingWANExclusion: config.wan == Config.automatic ? config.lan : nil)
     let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/RouteSession").path
     guard
       FileManager.default.createFile(
         atPath: r.marker, contents: nil, attributes: [.posixPermissions: 0o600])
     else {
-      error = "无法创建会话文件。"
+      error = L("Could not create the session file.")
       return
     }
     request = r
     phase = .starting
     results = []
     notify?()
+    let prompt = L("XRoute needs administrator access to temporarily set IPv4 routes, DNS and local proxy exceptions.")
     let script = """
       on run argv
+          set promptText to item 3 of argv
           set cmd to quoted form of (item 1 of argv) & " " & quoted form of (item 2 of argv)
           with timeout of 604800 seconds
-              do shell script cmd with prompt "XRoute 需要管理员授权以临时设置 IPv4 分流、DNS 和本机代理例外。" with administrator privileges
+              do shell script cmd with prompt promptText with administrator privileges
           end timeout
       end run
       """
@@ -279,7 +294,7 @@ func systemLookup(_ domain: String) throws -> [Block] {
       let failure = await Task.detached { () -> String? in
         do {
           let data = try JSONEncoder().encode(r).base64EncodedString()
-          _ = try run("/usr/bin/osascript", ["-e", script, helper, data])
+          _ = try run("/usr/bin/osascript", ["-e", script, helper, data, prompt])
           return nil
         } catch { return error.localizedDescription }
       }.value
@@ -298,9 +313,9 @@ func systemLookup(_ domain: String) throws -> [Block] {
   var routeReply: String? {
     guard results.count == 1 else { return nil }
     switch results[0].id {
-    case "127.0.0.1": return "绕了一圈，还是回到了自己。"
-    case "1.1.1.1": return "四个 1 排好队，谁也没插队。"
-    case "8.8.8.8": return "收到四个 8，祝你的数据包一路发发发发。"
+    case "127.0.0.1": return L("Round trip complete. Welcome home.")
+    case "1.1.1.1": return L("Four ones in a row. No cutting in line.")
+    case "8.8.8.8": return L("Four lucky eights. May your packets travel in style.")
     default: return nil
     }
   }
@@ -327,7 +342,7 @@ func systemLookup(_ domain: String) throws -> [Block] {
           var plan = try Plan(cfg, snap)
           let targets: [Block]
           if let b = Block(value) {
-            guard b.bits == 32 else { throw Problem("请输入单个 IP 地址或域名。") }
+            guard b.bits == 32 else { throw Problem(L("Enter a single IP address or domain.")) }
             targets = [b]
           } else if cfg.domains.contains(value) {
             targets = try resolve(value, servers: plan.servers)
@@ -335,7 +350,7 @@ func systemLookup(_ domain: String) throws -> [Block] {
           } else {
             targets = try systemLookup(value)
           }
-          guard !targets.isEmpty else { throw Problem("未解析到 IPv4 地址。") }
+          guard !targets.isEmpty else { throw Problem(L("No IPv4 address found.")) }
           return try targets.map { b in
             let info = try RouteInfo([b.ip])
             return CheckResult(

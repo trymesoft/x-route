@@ -1,6 +1,8 @@
 # 构建与检查
 
-在仓库根目录使用 Bash 或 Zsh 执行。使用本机 Xcode Command Line Tools、Swift 6.2 和 macOS SDK，无第三方依赖。
+[English](../en/development.md) · **简体中文**
+
+在仓库根目录使用 Bash 或 Zsh 执行。使用本机 Xcode Command Line Tools、Swift 6.2 和 macOS SDK，无第三方依赖。请先运行测试脚本，它会为后续独立测试准备双语资源。
 
 ```sh
 ./build.sh
@@ -10,7 +12,7 @@
 仅在 Wi-Fi 和有线网卡均在线时运行以下只读检查。
 
 ```sh
-swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model}.swift Sources/Helper/Routes.swift Tests/Smoke.swift -o .build/smoke
+swiftc Sources/Shared/{Core,Localization}.swift Sources/App/{Traffic,Model}.swift Sources/Helper/Routes.swift Tests/Smoke.swift -o .build/smoke
 .build/smoke
 ```
 
@@ -19,7 +21,7 @@ swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model}.swift Sources/Helpe
 菜单栏界面测试使用独立进程短暂显示图标和面板，不更改现有分流状态。
 
 ```sh
-swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model,Style,MenuBar}.swift Tests/Menu.swift -o .build/MenuSmoke
+swiftc Sources/Shared/{Core,Localization}.swift Sources/App/{Traffic,Model,Style,MenuBar}.swift Tests/Menu.swift -o .build/MenuSmoke
 .build/MenuSmoke
 ```
 
@@ -28,8 +30,9 @@ swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model,Style,MenuBar}.swift
 运行外观测试会在独立测试进程中让同一视图依次切换浅色、深色、浅色，结果保存在 `.build/themes/` 中。它不会修改系统外观。
 
 ```sh
-swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model,Style,SpaceCat,Universe,Home,Pages,MenuBar}.swift Tests/Render.swift -o .build/render
+swiftc Sources/Shared/{Core,Localization}.swift Sources/App/{Traffic,Model,Style,SpaceCat,Universe,Home,Pages,MenuBar}.swift Tests/Render.swift -o .build/render
 .build/render
+.build/render --zh
 ```
 
 ## 发布

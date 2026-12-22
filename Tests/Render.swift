@@ -12,7 +12,9 @@ import SwiftUI
     defer { preferences.removePersistentDomain(forName: suite) }
     let m = Model(preferences: preferences)
     precondition(m.theme == .system && m.theme.appearance == nil)
+    m.language = CommandLine.arguments.contains("--zh") ? .chinese : .english
     let output = URL(fileURLWithPath: ".build/themes", isDirectory: true)
+      .appendingPathComponent(m.language.rawValue)
     try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
     func render<V: View>(_ name: String, _ content: V, size: NSSize? = nil) throws {
       let view = NSHostingView(rootView: content)

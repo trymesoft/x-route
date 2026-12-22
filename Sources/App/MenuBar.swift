@@ -5,19 +5,19 @@ import SwiftUI
 extension Phase {
   var shortcut: String {
     switch self {
-    case .idle: "开启分流"
-    case .running, .lanOnly: "关闭分流"
-    case .starting: "取消开启"
-    case .stopping: "正在恢复"
+    case .idle: L("Start Routing")
+    case .running, .lanOnly: L("Stop Routing")
+    case .starting: L("Cancel Start")
+    case .stopping: L("Restoring")
     }
   }
 
   func summary(_ routes: String) -> String {
     switch self {
-    case .idle: "当前由系统选择出口"
+    case .idle: L("macOS selects the interface")
     case .running, .lanOnly: routes
-    case .starting: "正在申请授权并配置路由"
-    case .stopping: "正在移除临时网络配置"
+    case .starting: L("Requesting access and setting up routes")
+    case .stopping: L("Removing temporary network settings")
     }
   }
 
@@ -63,7 +63,7 @@ extension Phase {
       return true
     }
     image.isTemplate = true
-    image.accessibilityDescription = "XRoute，" + rawValue
+    image.accessibilityDescription = "XRoute · " + title
     return image
   }
 }
@@ -122,7 +122,12 @@ private final class StatusPanel: NSPanel {
 
   func update() {
     let phase = model.phase
-    guard iconPhase != phase else { return }
+    item.button?.toolTip = "XRoute · " + phase.title
+    item.button?.setAccessibilityValue(phase.title)
+    guard iconPhase != phase else {
+      item.button?.image?.accessibilityDescription = "XRoute · " + phase.title
+      return
+    }
     animation?.cancel()
     animation = nil
     if let old = iconPhase, phase.active {
@@ -131,8 +136,6 @@ private final class StatusPanel: NSPanel {
       item.button?.image = phase.menuImage()
     }
     iconPhase = phase
-    item.button?.toolTip = "XRoute · " + model.phase.rawValue
-    item.button?.setAccessibilityValue(model.phase.rawValue)
   }
 
   @objc func mouseEntered(with event: NSEvent) {
@@ -338,7 +341,7 @@ struct QuickPanel: View {
         VStack(alignment: .leading, spacing: 3) {
           Text("XRoute").font(.system(size: 17, weight: .bold, design: .rounded)).foregroundStyle(
             m.theme.ink)
-          Text(m.phase.rawValue).type(12, .semibold, stateColor)
+          Text(m.phase.title).type(12, .semibold, stateColor)
         }
         Spacer()
         Button {
@@ -365,12 +368,12 @@ struct QuickPanel: View {
           details(m.lan, isWAN: false)
           m.theme.line.frame(height: 1)
           HStack {
-            metric("分流时长", m.traffic.duration)
+            metric(L("Duration"), m.traffic.duration)
             Spacer()
-            metric("累计流量", m.phase.active ? LinkBytes.format(m.traffic.total) : "—")
+            metric(L("Total traffic"), m.phase.active ? LinkBytes.format(m.traffic.total) : "—")
             Spacer()
-            metric("自动切换", m.phase.active ? "\(m.traffic.switches) 次" : "—")
-          }.help("本次分流期间两张网卡的收发总量，回退和恢复各计一次切换")
+            metric(L("Switches"), m.phase.active ? L("%@", m.traffic.switches) : "—")
+          }.help(L("Traffic on both interfaces during this session. Fallback and recovery each count as one switch."))
         } else {
           port(m.wan, isWAN: true)
           port(m.lan, isWAN: false)
@@ -383,7 +386,7 @@ struct QuickPanel: View {
         } label: {
           HStack(spacing: 10) {
             Image(systemName: "sparkles").frame(width: 18).type(14, .medium, m.theme.highlight)
-            Text("路由宇宙").type(13, .medium)
+            Text(L("Route Universe")).type(13, .medium)
             Spacer()
             Image(systemName: "chevron.right").type(10, .medium, m.theme.muted)
           }
@@ -396,9 +399,9 @@ struct QuickPanel: View {
         } label: {
           HStack(spacing: 10) {
             Image(systemName: page.icon).frame(width: 18).type(14, .medium, m.theme.highlight)
-            Text(page == .overview ? "打开主窗口" : page.rawValue).type(13, .medium)
+            Text(page == .overview ? L("Open Main Window") : page.title).type(13, .medium)
             Spacer()
-            if page == .rules { Text("\(m.config.active.count) 条已启用").type(12, .regular, m.theme.muted) }
+            if page == .rules { Text(L("%@ enabled", m.config.active.count)).type(12, .regular, m.theme.muted) }
             Image(systemName: "chevron.right").type(10, .medium, m.theme.muted)
           }
         }.buttonStyle(MenuRowStyle())
@@ -406,19 +409,19 @@ struct QuickPanel: View {
       m.theme.line.frame(height: 1).padding(.vertical, 7).padding(.horizontal, 16)
       HStack {
         if login == .requiresApproval {
-          Button("在系统设置中允许登录启动") { SMAppService.openSystemSettingsLoginItems() }
+          Button(L("Allow login in System Settings")) { SMAppService.openSystemSettingsLoginItems() }
             .buttonStyle(.plain).type(12, .medium, m.theme.highlight)
         } else {
-          Toggle("登录时启动", isOn: Binding(get: { login == .enabled }, set: setLogin))
+          Toggle(L("Launch at Login"), isOn: Binding(get: { login == .enabled }, set: setLogin))
             .toggleStyle(.switch).controlSize(.small).type(12, .medium, m.theme.muted)
-            .help("登录后仅显示菜单栏图标，手动开启分流")
+            .help(L("Open in the menu bar at login. Start routing manually."))
         }
         Spacer()
         Button {
           action(.quit)
         } label: {
-          Label("退出", systemImage: "power").type(12, .medium, m.theme.muted)
-        }.buttonStyle(.plain).help("退出 XRoute 并恢复路由 (⌘Q)")
+          Label(L("Quit"), systemImage: "power").type(12, .medium, m.theme.muted)
+        }.buttonStyle(.plain).help(L("Quit XRoute and restore routes (⌘Q)"))
       }.padding(.horizontal, 18).frame(height: 29).padding(.bottom, 10)
       if !loginError.isEmpty {
         Text(loginError).type(11, .regular, .errorText).padding(.horizontal, 16).padding(
@@ -429,6 +432,7 @@ struct QuickPanel: View {
       .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(m.theme.line, lineWidth: 1))
       .tint(m.theme.fill)
       .environment(\.appTheme, m.theme)
+      .environment(\.locale, Locale(identifier: AppLanguage.current.rawValue))
       .onAppear { login = SMAppService.mainApp.status }
   }
 
@@ -448,14 +452,14 @@ struct QuickPanel: View {
         Text("↓ " + (speed.map { LinkBytes.format($0.down) + "/s" } ?? "—")).mono(12, m.theme.secondary)
         Spacer()
         Text("↑ " + (speed.map { LinkBytes.format($0.up) + "/s" } ?? "—")).mono(12, m.theme.highlight)
-      }.help("网卡接收与发送速率")
+      }.help(L("Receive and send rates"))
       HStack {
-        Text("网关").type(11, .medium, m.theme.muted)
+        Text(L("Gateway")).type(11, .medium, m.theme.muted)
         Spacer()
         Text(p.gateway.isEmpty ? "—" : p.gateway).mono(11)
       }
       HStack(alignment: .top) {
-        Text(!isWAN && !m.config.customDNS.isEmpty ? "自定义 DNS" : "DNS").type(11, .medium, m.theme.muted)
+        Text(!isWAN && !m.config.customDNS.isEmpty ? L("Custom DNS") : "DNS").type(11, .medium, m.theme.muted)
         Spacer()
         Text(dns.isEmpty ? "—" : dns).mono(11).lineLimit(2).multilineTextAlignment(.trailing)
           .help(dns)
@@ -467,17 +471,17 @@ struct QuickPanel: View {
     HStack(spacing: 8) {
       Image(systemName: p.medium.icon).frame(width: 20)
         .type(14, .semibold, p.ready ? (isWAN ? m.theme.highlight : m.theme.secondary) : m.theme.muted)
-      Text((isWAN ? "外网 " : "内网 ") + p.medium.title).type(13, .medium).lineLimit(1)
+      Text((isWAN ? L("WAN ") : L("LAN ")) + p.medium.title).type(13, .medium).lineLimit(1)
       Text(p.id).mono(11, m.theme.muted)
       Spacer()
-      Text(p.ready ? p.ip : "未连接").mono(12, p.ready ? m.theme.ink : m.theme.muted)
+      Text(p.ready ? p.ip : L("Disconnected")).mono(12, p.ready ? m.theme.ink : m.theme.muted)
     }
   }
   private func setLogin(_ on: Bool) {
     loginError = ""
     do {
       if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-    } catch { loginError = "设置失败，请检查系统设置中的登录项。\n" + error.localizedDescription }
+    } catch { loginError = L("Check Login Items in System Settings.\n") + error.localizedDescription }
     login = SMAppService.mainApp.status
   }
 }

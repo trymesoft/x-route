@@ -17,34 +17,44 @@ import SwiftUI
     withExtendedLifetime(delegate) { app.run() }
   }
   func applicationDidFinishLaunching(_ notification: Notification) {
+    installMenus()
+    model.languageChanged = { [weak self] in
+      self?.installMenus()
+      self?.bar.update()
+    }
+    setupWindow()
+  }
+  private func installMenus() {
     let main = NSMenu()
     let app = NSMenu()
     app.addItem(
-      withTitle: "关于 XRoute", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+      withTitle: L("About XRoute"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
       keyEquivalent: "")
     app.addItem(.separator())
     app.addItem(
-      withTitle: "隐藏 XRoute", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+      withTitle: L("Hide XRoute"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     app.addItem(
-      withTitle: "退出 XRoute", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+      withTitle: L("Quit XRoute"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
-    let edit = NSMenu(title: "编辑")
+    let edit = NSMenu(title: L("Edit"))
     for (title, action, key) in [
-      ("撤销", "undo:", "z"), ("重做", "redo:", "Z"), ("剪切", "cut:", "x"), ("拷贝", "copy:", "c"),
-      ("粘贴", "paste:", "v"), ("全选", "selectAll:", "a"),
+      (L("Undo"), "undo:", "z"), (L("Redo"), "redo:", "Z"), (L("Cut"), "cut:", "x"), (L("Copy"), "copy:", "c"),
+      (L("Paste"), "paste:", "v"), (L("Select All"), "selectAll:", "a"),
     ] {
       edit.addItem(withTitle: title, action: NSSelectorFromString(action), keyEquivalent: key)
     }
     main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
-    let view = NSMenu(title: "窗口")
-    view.addItem(withTitle: "显示主窗口", action: #selector(openWindow), keyEquivalent: "1").target =
+    let view = NSMenu(title: L("Window"))
+    view.addItem(withTitle: L("Show Main Window"), action: #selector(openWindow), keyEquivalent: "1").target =
       self
     view.addItem(
-      withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+      withTitle: L("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
     view.addItem(
-      withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+      withTitle: L("Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
     main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = view
     NSApp.mainMenu = main
+  }
+  private func setupWindow() {
     let root = NSHostingView(rootView: Root(m: model))
     let frame = NSRect(x: 0, y: 0, width: 1000, height: 725)
     window = NSWindow(

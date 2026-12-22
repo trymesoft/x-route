@@ -61,6 +61,14 @@ import SwiftUI
     } else {
       await check("Normal launch", dock: true)
     }
+    let original = delegate.model.language
+    delegate.model.language = .chinese
+    precondition(app.mainMenu?.items[1].submenu?.title == "编辑")
+    precondition(button.toolTip == "XRoute · 分流未开启")
+    delegate.model.language = .english
+    precondition(app.mainMenu?.items[1].submenu?.title == "Edit")
+    precondition(button.toolTip == "XRoute · Routing off")
+    delegate.model.language = original
     let page = delegate.model.page
     let previousTheme = delegate.model.theme
     let targetTheme: AppTheme = previousTheme == .matrix ? .neon : .matrix

@@ -12,10 +12,10 @@ struct Entry: Hashable {
   static func table() throws -> Set<Entry> {
     var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_DUMP, 0]
     var size = 0
-    guard sysctl(&mib, 6, nil, &size, nil, 0) == 0 else { throw Problem("无法获取路由表。") }
+    guard sysctl(&mib, 6, nil, &size, nil, 0) == 0 else { throw Problem(L("Could not read the routing table.")) }
     size += 16384
     var data = [UInt8](repeating: 0, count: size)
-    guard sysctl(&mib, 6, &data, &size, nil, 0) == 0 else { throw Problem("路由表正在变动，请重试。") }
+    guard sysctl(&mib, 6, &data, &size, nil, 0) == 0 else { throw Problem(L("The routing table changed. Try again.")) }
     var result = Set<Entry>()
     var offset = 0
     let headerSize = MemoryLayout<rt_msghdr>.size
@@ -73,14 +73,14 @@ final class Transaction {
     var existing = try system.table()
     for e in entries where !existing.contains(e) {
       guard !existing.contains(where: { $0.block == e.block }) else {
-        throw Problem("系统已有其他路由使用 \(e.block.value)，已停止，未覆盖原路由。")
+        throw Problem(L("An existing route uses %@. Routing stopped without overwriting it.", e.block.value))
       }
       try system.change("add", e)
       owned.append(e)
       existing.insert(e)
     }
     let verified = try system.table()
-    guard Set(entries).isSubset(of: verified) else { throw Problem("无法确认路由已生效，请检查网关或 VPN。") }
+    guard Set(entries).isSubset(of: verified) else { throw Problem(L("Could not verify routes. Check your gateway or VPN.")) }
     try remove(except: Set(entries))
   }
   func remove(except keeping: Set<Entry> = []) throws {
@@ -89,13 +89,13 @@ final class Transaction {
       do {
         if try system.table().contains(e) {
           try system.change("delete", e)
-          if try system.table().contains(e) { throw Problem("仍存在临时路由。") }
+          if try system.table().contains(e) { throw Problem(L("A temporary route remains.")) }
         }
         owned.removeAll { $0 == e }
       } catch { failures.append(e.block.value) }
     }
     if !failures.isEmpty {
-      throw Problem("部分临时路由未清理，请重启 Mac 后再试。涉及 " + failures.joined(separator: "、"))
+      throw Problem(L("Some temporary routes remain. Restart your Mac and try again. Affected routes: ") + failures.joined(separator: L(", ")))
     }
   }
 }

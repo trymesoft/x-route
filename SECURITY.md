@@ -1,7 +1,9 @@
-# 安全报告
+# Security reports
 
-涉及管理员助手、权限边界、配置泄露或退出后遗留网络设置的问题，请先私下报告。请注明受影响的版本、系统环境、最小复现步骤、预期和实际影响。使用示例网段和虚构域名，去掉凭据、真实配置和个人信息。
+**English** · [简体中文](docs/zh-CN/security.md)
 
-在 GitHub 仓库的 **Security → Advisories** 中选择 **Report a vulnerability**。如果该入口尚未启用，请在 Issues 中仅请求维护者提供私密联系方式，等渠道确认后再发送详情。请勿在公开 Issue、PR 或附件中披露漏洞细节。
+Report suspected privilege boundary issues, configuration leaks or persistent network changes privately. Include the affected versions, environment, minimal reproduction and potential impact. Replace real domains and addresses with examples. Remove credentials and personal information.
 
-报告前可查看[更新日志](CHANGELOG.md)确认版本。无需在生产网络中重现问题。
+Under **Security → Advisories** on GitHub, choose **Report a vulnerability**. If unavailable, open an issue asking only for a private contact channel. Wait for a private channel before sharing details. Keep vulnerability information out of public issues, pull requests and attachments.
+
+Check the [changelog](CHANGELOG.md) for relevant fixes. You do not need to reproduce the problem on a production network.
