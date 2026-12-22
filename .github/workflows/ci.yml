@@ -1,0 +1,26 @@
+name: macOS CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check toolchain and metadata
+        run: |
+          swift --version
+          plutil -lint Info.plist
+      - run: ./test.sh
+      - run: ./build.sh
+      - name: Verify DMG packaging
+        run: ./Tools/package.sh "v$(plutil -extract CFBundleShortVersionString raw Info.plist)"
