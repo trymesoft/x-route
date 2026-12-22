@@ -2,7 +2,7 @@
 
 XRoute 是一款 macOS 菜单栏工具，让 Mac 同时使用两张网卡。比如用 Wi-Fi 上网，用有线网卡访问公司内网。你可以按 IPv4 地址、网段或域名指定内网目标。
 
-[下载 XRoute 1.8](https://github.com/trymesoft/x-route/releases/download/v1.8/XRoute-1.8-arm64.dmg)（Apple 芯片，macOS 14 及以上） · [历史安装包](https://github.com/trymesoft/x-route/releases/tag/archive-1.2-1.7.1) · [查看各版本更新日志](CHANGELOG.md)
+[下载 XRoute 1.8](https://github.com/trymesoft/x-route/releases/download/v1.8/XRoute-1.8-arm64.dmg)（Apple 芯片，macOS 14 及以上） · [全部版本](https://github.com/trymesoft/x-route/releases) · [查看各版本更新日志](CHANGELOG.md)
 
 ## 快速开始
 

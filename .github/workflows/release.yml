@@ -55,7 +55,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          (cd dist && sha256sum --check *.sha256)
+          (cd dist && sha256sum --check ./*.sha256)
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "XRoute ${GITHUB_REF_NAME#v}" --notes-file notes.md \
             dist/*.dmg dist/*.sha256

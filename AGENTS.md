@@ -4,7 +4,7 @@ XRoute 是 macOS 14+ 的 IPv4 分流应用。使用 Xcode Command Line Tools、S
 
 ## 更新日志与版本号
 
-接手时先读 `CHANGELOG.md` 的「未发布」和最近版本，再核对根目录 `Info.plist`、README 顶部下载链接和 `dist/` 中的对应安装包。若不一致，检查包内版本和实际功能，区分待发布改动与遗漏的文档。不要仅凭文件时间推断发布日期。
+接手时先读 `CHANGELOG.md` 的「未发布」和最近版本，再核对根目录 `Info.plist`、README 顶部下载链接和 GitHub Releases 中的对应安装包。若不一致，检查包内版本和实际功能，区分待发布改动与遗漏的文档。不要仅凭文件时间推断发布日期。
 
 ### 日常开发
 
@@ -20,9 +20,9 @@ XRoute 是 macOS 14+ 的 IPv4 分流应用。使用 Xcode Command Line Tools、S
 ### 发布核对
 
 1. 确定本次包含的改动，更新两个版本字段，运行 `plutil -lint Info.plist`、`./test.sh` 和 `./build.sh`，按下文补充专项检查。
-2. `build.sh` 只生成应用。另行制作 `dist/XRoute-<展示版本>-arm64.dmg`，包含新构建的 XRoute.app、Applications 链接和版本一致的安装说明。只读挂载后核对包内两个版本字段、架构和安装说明，运行 `codesign --verify --deep --strict "<挂载点>/XRoute.app"`，完成后卸载。
-3. 将本次实际出包的条目移到「未发布」下方的新章节，格式为 `## 1.7.1 · 简短摘要（YYYY-MM-DD）`。使用实际发布日期，保留「未发布」标题、注释及尚未交付的条目。历史版本缺少可靠日期时留空。
-4. 同步 .gitignore 中的安装包例外、README 下载文字、相对链接和受影响的使用说明。确认链接指向已验证的文件，日志最新版本、链接版本与包内展示版本一致，包内构建号与根目录一致。
+2. `build.sh` 只生成应用。使用 `./Tools/package.sh "v$(plutil -extract CFBundleShortVersionString raw Info.plist)"` 试打包。脚本只读挂载并核对版本、架构、签名、安装说明和 Applications 链接。`dist/` 仅供本地使用，不得加入 Git。
+3. 将本次交付的条目移到「未发布」下方的新章节，格式为 `## 1.7.1 · 简短摘要（YYYY-MM-DD）`。使用实际发布日期，保留「未发布」标题、注释及尚未交付的条目。历史版本缺少可靠日期时留空。
+4. 同步 README 下载文字、GitHub Releases 链接和受影响的使用说明。按 [发布指南](docs/releasing.md) 推送版本标签，确认 Actions 成功、下载链接有效且 SHA-256 匹配。不要移动已发布的标签。
 
 ## 代码与构建
 

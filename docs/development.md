@@ -31,3 +31,7 @@ swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model,Style,MenuBar}.swift
 swiftc Sources/Shared/Core.swift Sources/App/{Traffic,Model,Style,SpaceCat,Universe,Home,Pages,MenuBar}.swift Tests/Render.swift -o .build/render
 .build/render
 ```
+
+## 发布
+
+参阅[标签发布流程](releasing.md)。分发文件保存在 [GitHub Releases](https://github.com/trymesoft/x-route/releases)，本地 `dist/` 不纳入版本控制。
